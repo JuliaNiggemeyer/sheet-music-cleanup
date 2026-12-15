@@ -1,0 +1,11 @@
+# never commit scores: scans + cleaned sheet music are usually under copyright
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+work/
+out/
+__pycache__/
+.DS_Store
