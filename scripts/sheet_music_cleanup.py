@@ -938,8 +938,8 @@ def comment(page: fitz.Page, x: float, width: float, text: str) -> None:
 def build(work: Path, out_dir: Path | None = None, fit: str = "fill", margin: float = 12.0,
           max_scale: float = 1.5, min_margin: float = 5.0, frames: bool = False, paper: str = "A4",
           name: str | None = None, lang: str = "en") -> dict:
-    """`name` = title + choir, e.g. "Winter Songs 2 (City Choir)" -> "<name>.pdf" + "<name> CHECK.pdf" (user rule,
-    21.11.26); without it the files are named after the scan: "<scan> (clean).pdf" + "<scan> (check).pdf"."""
+    """`name` = title only, e.g. "Winter Songs 2" -> "<name>.pdf" + "<name> CHECK.pdf" (user rule,
+    15.12.26); without it the files are named after the scan: "<scan> (clean).pdf" + "<scan> (check).pdf"."""
     fmt, sheet_mm = sheet_size(paper)
     sheet_pt = (sheet_mm[0] / 25.4 * 72, sheet_mm[1] / 25.4 * 72)
     plan = json.loads((work / "plan.json").read_text())
@@ -1213,7 +1213,7 @@ def selftest(keep: Path | None = None) -> bool:
                 elif c["cls"] in SOFT:  # stands in for the review: handwriting -> remove
                     c["decision"] = "remove"
             (work / "plan.json").write_text(json.dumps(plan))
-            rep = build(work, base / "out", name="Selftest Etude (Choir)" if name == "dirty" else None, lang="de" if name == "dirty" else "en")
+            rep = build(work, base / "out", name="Selftest Etude" if name == "dirty" else None, lang="de" if name == "dirty" else "en")
             out = fitz.open(rep["clean"])
             data = out.extract_image(out[0].get_images(full=True)[0][0])["image"]
             final = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_GRAYSCALE)
@@ -1265,7 +1265,7 @@ def selftest(keep: Path | None = None) -> bool:
             comment(probe, 619.3, 547.3, texts["right"].format(**sample))
             x = sorted((w[0], w[2]) for w in probe.get_text("words"))
             spoken &= set(texts) == set(COMMENTS["en"]) and max(b for a, b in x if a < 595) < 595 and max(b for _, b in x) < 1190 and "?" not in probe.get_text()
-        named = ([Path(finals["dirty"][1][k]).name for k in ("clean", "check")] == ["Selftest Etude (Choir).pdf", "Selftest Etude (Choir) CHECK.pdf"]
+        named = ([Path(finals["dirty"][1][k]).name for k in ("clean", "check")] == ["Selftest Etude.pdf", "Selftest Etude CHECK.pdf"]
                  and Path(finals["clean"][1]["clean"]).name == "clean (clean).pdf")
         asked = [q["n"] for q in finals["dirty"][1]["questions"]] == [1] and not finals["clean"][1]["questions"]
         ok = (missing < 0.003 and extra < 0.003 and integrity and false_alarms == 0 and pale_kept
@@ -1315,7 +1315,7 @@ def main() -> int:
     b.add_argument("--min-margin", type=float, default=5.0, help="margin in mm below which the music is shrunk")
     b.add_argument("--max-scale", type=float, default=1.5)
     b.add_argument("--frames", action="store_true", help="frame small removals in the check PDF")
-    b.add_argument("--name", help='title + choir for the file names, e.g. "Winter Songs 2 (City Choir)"; ask the user')
+    b.add_argument("--name", help='title for the file names, e.g. "Winter Songs 2"; ask the user')
     b.add_argument("--format", default="A4", help=f"target sheet: {', '.join(FORMATS)} or WIDTHxHEIGHT in mm; ask the user")
     b.add_argument("--lang", choices=sorted(COMMENTS), default="en", help="language of the comment lines in the check PDF")
     s = sub.add_parser("selftest")

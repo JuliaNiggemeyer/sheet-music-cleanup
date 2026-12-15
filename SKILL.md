@@ -87,7 +87,7 @@ description: "Clean up scanned sheet music PDFs: exact target format (normally A
 
 ## 0️⃣ Ask
 - **Target format:** ask the user before anything else, as a click question; offer A4 first
-- **Title + choir or ensemble + output folder, in the same question round:** propose the title from the cover page, short form (film score → film + number, no subtitles)
+- **Title + output folder, in the same question round:** propose the title from the cover page, short form (film score → film + number, no subtitles)
 - **Comment language** (`--lang`): `de`, `en`, `fr`, `it`; take the language the user writes in, else `en`; no extra question
 - **Known to the script:** A3, A4, A5, B4, B5, Letter, or width × height in mm (`--format 230x305`)
 - **Nothing else:** every other decision → 🚦

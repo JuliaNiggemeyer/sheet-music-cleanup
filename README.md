@@ -52,7 +52,7 @@ In Claude Code: `/sheet-music-cleanup path/to/scan.pdf`, or just ask it to clean
 ```bash
 S=~/.claude/skills/sheet-music-cleanup/scripts/sheet_music_cleanup.py
 uv run $S analyze scan.pdf --work work
-uv run $S build --work work --out out --format A4 --name "Title (Choir)" --lang en
+uv run $S build --work work --out out --format A4 --name "Title" --lang en
 ```
 
 ## Best Scan Settings
