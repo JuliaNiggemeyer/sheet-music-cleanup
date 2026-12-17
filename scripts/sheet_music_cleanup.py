@@ -213,14 +213,20 @@ def paper_bottom(P: SimpleNamespace, dpi: int) -> int | None:
     Sign: a gray band >= 4 mm high, across the page, reaching the bottom edge, without black ink in it.
     The row is set 1.5 mm above the band so the paper's edge line goes too. (21.11.26: US Letter
     on an A4 glass left a gray band + edge line on all 89 pages.)
+    "Gray" = darker than this page's own paper in its middle half; print = any 1 mm of rows with ink in it.
+    (17.12.26: on a yellowed page, slightly darker at the foot, the footer line was cut off as "below the paper".)
     """
     w, h = P.size
     g = cv2.warpAffine(P.gray, P.rot, (w, h), flags=cv2.INTER_LINEAR, borderValue=128)
-    gray_row = np.median(g[:, w // 10: w * 9 // 10], axis=1) < min(245.0, P.paper - 8)
+    rows = np.median(g[:, w // 10: w * 9 // 10], axis=1)
+    gray_row = rows < min(245.0, float(np.median(rows[h // 4: h * 3 // 4])) - 8)
     white = np.flatnonzero(~gray_row)
     y = int(white.max()) + 1 if white.size else 0
     # black ink is looked for in the same middle 80 % of the width: binding rings at the side run through the band
-    if h - y < px(4, dpi) or y < 0.75 * h or float(P.core[y:, w // 10: w * 9 // 10].mean()) > 0.002:
+    if h - y < px(4, dpi) or y < 0.75 * h:
+        return None
+    k = max(1, int(px(1, dpi)))
+    if np.convolve(P.core[y:, w // 10: w * 9 // 10].mean(axis=1), np.ones(k) / k, "same").max() > 0.002:
         return None
     return y - int(px(1.5, dpi))
 
@@ -1244,10 +1250,17 @@ def selftest(keep: Path | None = None) -> bool:
         cv2.putText(inked, "- 8 -", (1180, 3440), cv2.FONT_HERSHEY_SIMPLEX, 3, (20, 20, 20), 8, cv2.LINE_AA)
         plain = short.copy()
         plain[3290:] = 250
-        ends = [paper_bottom(prepare(im, 300, 0.0), 300) for im in (short, inked, plain)]
+        # yellowed paper, darker towards the foot, only a small plate number in the footer: all paper, nothing to cut (bug 17.12.26);
+        # once with mild shading, once with shading as strong as a real band, where only the print tells
+        yellow = np.full((3508, 2480, 3), (190, 219, 226), np.uint8)
+        yellow[:700], yellow[3290:] = (196, 226, 233), (185, 213, 220)
+        cv2.putText(yellow, "8364", (300, 3400), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (40, 40, 40), 2, cv2.LINE_AA)
+        darker = yellow.copy()
+        darker[3290:] = (darker[3290:] * 0.93).astype(np.uint8)
+        ends = [paper_bottom(prepare(im, 300, 0.0), 300) for im in (short, inked, plain, yellow, darker)]
         Ps = prepare(short, 300, 0.0)
         cut = kill_mask(Ps, np.zeros(Ps.loose.shape, np.uint16), {"candidates": [], "paper": [0, 0, 2480, ends[0] or 0]}, 300)
-        paper_ok = (ends[0] is not None and 3270 <= ends[0] <= 3290 and ends[1:] == [None, None]
+        paper_ok = (ends[0] is not None and 3270 <= ends[0] <= 3290 and ends[1:] == [None] * 4
                     and bool(cut[ends[0] or 0:].all()) and not (cut & Ps.loose)[:ends[0] or 0].any())   # the staff line above stays
         # the pale ring is gone, except stubs of 2 px where it crosses print (10 crossings): measured 194 gray
         # pixels more than on the clean page; the whole ring has ~1700

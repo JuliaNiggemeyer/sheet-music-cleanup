@@ -9,3 +9,5 @@ work/
 out/
 __pycache__/
 .DS_Store
+# the one picture in the README: music out of copyright
+!docs/before-after.png

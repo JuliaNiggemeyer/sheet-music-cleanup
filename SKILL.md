@@ -183,6 +183,7 @@ description: "Clean up scanned sheet music PDFs: exact target format (normally A
 - **Dark pencil crumbs > 0.06 mm²** inside a removed pale stroke: stay until a rectangle takes them
 - **1-bit scans + compact PDFs:** see 🖨️ Scan Settings
 - **Resolution:** not improved, a blurry scan stays blurry
+- **Yellowed paper:** turns white; print showing through from the back page stays as a pale shadow until rectangles take it (tested on 1 page)
 - **Output is an image PDF:** no searchable text; re-engraving the notes would break the "print stays as it is" rule
 - **Removed marks outside the target sheet** (far scan edges): not visible in the check PDF
 - **Double pages, pages turned 90°:** not handled yet; flagged
